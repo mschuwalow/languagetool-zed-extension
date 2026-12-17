@@ -264,6 +264,18 @@ impl zed::Extension for LanguageToolExtension {
             .and_then(|settings| settings.initialization_options);
         Ok(options)
     }
+
+    fn language_server_workspace_configuration(
+        &mut self,
+        language_server_id: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> Result<Option<zed::serde_json::Value>> {
+        let settings = LspSettings::for_worktree(language_server_id.as_ref(), worktree)
+            .ok()
+            .and_then(|settings| settings.settings)
+            .unwrap_or_else(|| zed::serde_json::json!({}));
+        Ok(Some(zed::serde_json::json!({ "languagetool": settings })))
+    }
 }
 
 zed::register_extension!(LanguageToolExtension);
